@@ -37,5 +37,5 @@ These insights empower stakeholders with key business metrics, enabling strategi
 This project is licensed under [MIT License (LICENSE)]. You are free to use, modify and share this project with proper attribution.
 
 ## About Me
-Hi there, I am a Data/BI Analyst within the Financial services.
+Hi there, I am Muhammad Shehzad, Data/BI Analyst within the Financial services.
 
