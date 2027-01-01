@@ -1,0 +1,41 @@
+--There is a Discrepancy for Gender between the CRM and ERP Gender data.
+--NOTE that for the Customers CRM is the MASTER Source of Data.
+
+SELECT 
+	 ci.cst_id
+	,ci.cst_key
+	,ci.cst_gndr AS ci_gender
+	,cz.gen AS cz_gender
+	,CASE 
+		WHEN ci.cst_gndr != 'n/a' THEN ci.cst_gndr     --CRM (ci) is Master Source for Customer Data
+		ELSE COALESCE(cz.gen, 'n/a')
+	 END AS new_gender
+FROM silver.crm_cust_info ci
+LEFT OUTER JOIN silver.erp_CUST_AZ12 cz
+	ON ci.cst_key = cz.cid
+LEFT OUTER JOIN silver.erp_LOC_A101 cl 
+	ON ci.cst_key = cl.cid
+WHERE ci.cst_gndr != cz.gen
+ AND ci.cst_gndr = 'n/a';
+
+SELECT * FROM gold.dim_customers;
+SELECT * FROM gold.dim_products;
+SELECT * FROM gold.fact_sales;
+
+--Foreign Key (FK) Integrity (Dimensions)
+SELECT
+	*
+FROM gold.fact_sales fs
+LEFT OUTER JOIN gold.dim_customers dc 
+	ON fs.customer_key = dc.customer_key
+WHERE dc.customer_key IS NULL --Anti Left Join to Missing Data. All Good
+;
+
+SELECT
+	*
+FROM gold.fact_sales fs
+LEFT OUTER JOIN gold.dim_products dp 
+	ON fs.product_id = dp.product_id
+WHERE dp.product_key IS NULL --Anti Left Join to Missing Data. All Good
+;
+;
